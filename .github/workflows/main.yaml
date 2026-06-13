@@ -1,0 +1,32 @@
+name: Deploy to Surge
+
+on:
+  push:
+    branches: [ "main" ]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    env:
+      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+    steps:
+    # 1. Descarga el código del repositorio (el archivo index.html)
+    - name: Checkout de código
+      uses: actions/checkout@v4
+
+    # 2. Configura Node.js en el servidor virtual para poder usar npm
+    - name: Configurar Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '20'
+
+    # 3. Instala la herramienta de Surge de forma global en el runner de GitHub
+    - name: Instalar Surge.sh
+      run: npm install -g surge
+
+    # 4. Despliega el sitio web usando las credenciales ocultas
+    # Cambia 'tu-dominio-personalizado.surge.sh' por el nombre que quieras para tu web
+    - name: Desplegar en Surge.sh
+      run: surge . jolfreilyn-20251060.surge.sh --token ${{ secrets.SURGE_TOKEN }}
