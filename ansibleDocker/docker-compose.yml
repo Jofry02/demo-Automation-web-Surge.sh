@@ -1,0 +1,52 @@
+services:
+  server1:
+    build: .
+    container_name: ubuntu-server1
+    ports:
+      - "2201:22"
+    networks:
+      ansible-net:
+        ipv4_address: 172.20.0.11
+
+  server2:
+    build: .
+    container_name: ubuntu-server2
+    ports:
+      - "2202:22"
+    networks:
+      ansible-net:
+        ipv4_address: 172.20.0.12
+
+  server3:
+    build: .
+    container_name: ubuntu-server3
+    ports:
+      - "2203:22"
+    networks:
+      ansible-net:
+        ipv4_address: 172.20.0.13
+
+  server4:
+    build: .
+    container_name: ubuntu-server4
+    ports:
+      - "2204:22"
+    networks:
+      ansible-net:
+        ipv4_address: 172.20.0.14
+
+  server5:
+    build: .
+    container_name: ubuntu-server5
+    ports:
+      - "2205:22"
+    networks:
+      ansible-net:
+        ipv4_address: 172.20.0.15
+
+networks:
+  ansible-net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/16
