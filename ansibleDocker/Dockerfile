@@ -1,23 +1,20 @@
-FROM ubuntu:22.04
+FROM ubuntu:latest
 
-ENV DEBIAN_FRONTEND=noninteractive
+# Instalar SSH, sudo y herramientas básicas
+RUN apt-get update && apt-get install -y openssh-server sudo python3 && \
+    mkdir -p /var/run/sshd
 
-RUN apt-get update && \
-    apt-get install -y openssh-server sudo && \
-    apt-get clean && \
-    rm -rf /var/lib/apt/lists/*
+# Crear usuario 'ansible' con contraseña 'ansible'
+RUN useradd -rm -d /home/ansible -s /bin/bash -g root -G sudo ansible && \
+    echo 'ansible:ansible' | chpasswd
 
-RUN mkdir /var/run/sshd
+# Permitir que el usuario ansible use sudo sin ingresar contraseña
+RUN echo 'ansible ALL=(ALL) NOPASSWD:ALL' >> /etc/sudoers
 
-RUN useradd -m -s /bin/bash ansible && \
-    echo "ansible:ansible" | chpasswd && \
-    usermod -aG sudo ansible && \
-    echo "ansible ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/ansible && \
-    chmod 0440 /etc/sudoers.d/ansible
-
-RUN sed -i 's/#PermitRootLogin prohibit-password/PermitRootLogin no/' /etc/ssh/sshd_config && \
-    sed -i 's/#PasswordAuthentication yes/PasswordAuthentication yes/' /etc/ssh/sshd_config
+# Configuración básica de SSH
+RUN sed -i 's/#PermitRootLogin prohibit-password/PermitRootLogin yes/' /etc/ssh/sshd_config
 
 EXPOSE 22
 
+# Iniciar el servicio SSH al encender el contenedor
 CMD ["/usr/sbin/sshd", "-D"]
